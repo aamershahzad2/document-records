@@ -6,7 +6,7 @@
     <UserControl.Resources>
         <!-- Column widths shared by header and rows -->
         <GridLength x:Key="ColHolder">150</GridLength>
-        <GridLength x:Key="ColCountry">160</GridLength>
+        <GridLength x:Key="ColCountry">142</GridLength>
         <GridLength x:Key="ColExpires">120</GridLength>
         <GridLength x:Key="ColTime">170</GridLength>
         <GridLength x:Key="ColStatus">130</GridLength>
