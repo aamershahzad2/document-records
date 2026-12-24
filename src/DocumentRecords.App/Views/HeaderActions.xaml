@@ -1,0 +1,26 @@
+<UserControl x:Class="DocumentRecords.App.Views.HeaderActions"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Grid Width="300">
+            <TextBox x:Name="Search" Tag="&#xE721;" Text="{Binding Documents.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Height="42" Padding="10,0,60,0" TextChanged="OnSearchChanged"/>
+            <TextBlock Text="Search documents, numbers…" IsHitTestVisible="False" Margin="38,0,64,0" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource FaintBrush}"
+                       Visibility="{Binding Text, ElementName=Search, Converter={StaticResource Visible}, ConverterParameter=Invert}"/>
+            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" BorderThickness="1" CornerRadius="4"
+                    BorderBrush="{DynamicResource LineBrush}" Padding="5,0,5,1" IsHitTestVisible="False">
+                <TextBlock Text="Ctrl K" FontSize="10.5" Foreground="{DynamicResource FaintBrush}"/>
+            </Border>
+        </Grid>
+        <Button Style="{StaticResource IconButton}" Content="&#xEA8F;" Width="42" Height="42" Margin="12,0"
+                Command="{Binding ShowReminderNowCommand}" ToolTip="Show reminders"/>
+        <Button Style="{StaticResource PrimaryButton}" Command="{Binding AddDocumentCommand}" Padding="18,0" Height="42" ToolTip="Ctrl+N">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,10,0"/>
+                <TextBlock Text="Add document"/>
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</UserControl>

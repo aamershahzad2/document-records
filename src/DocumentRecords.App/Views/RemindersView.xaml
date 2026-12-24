@@ -1,0 +1,65 @@
+<UserControl x:Class="DocumentRecords.App.Views.RemindersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:DocumentRecords.App.Views">
+    <UserControl.Resources>
+        <DataTemplate x:Key="ReminderRow">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                    <Button Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,0" Content="Snooze 7 days"
+                            Command="{Binding DataContext.SnoozeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}"/>
+                    <Button Style="{StaticResource SoftButton}" Padding="12,6" Content="Mark as renewed"
+                            Command="{Binding DataContext.RenewCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}"/>
+                </StackPanel>
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource UpcomingRow}" MouseLeftButtonUp="OnOpen"/>
+            </DockPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid Margin="32,24,32,28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <DockPanel>
+            <v:HeaderActions DockPanel.Dock="Right" DataContext="{Binding Shell}"/>
+            <StackPanel>
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" FontSize="13"/>
+                <TextBlock Text="Reminders" Style="{StaticResource H1}" Margin="0,2,0,0"/>
+            </StackPanel>
+        </DockPanel>
+        <ScrollViewer Grid.Row="1" Margin="0,20,0,0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Needs attention" Style="{StaticResource H2}"/>
+                        <TextBlock Text="Expired documents and documents inside their warning window." Style="{StaticResource Muted}" Margin="0,2,0,10"/>
+                        <TextBlock Text="All clear. You will see documents here when they get close to expiring." Style="{StaticResource Muted}"
+                                   Margin="0,10" Visibility="{Binding Due.Count, Converter={StaticResource Visible}, ConverterParameter=Invert}"/>
+                        <ItemsControl ItemsSource="{Binding Due}" ItemTemplate="{StaticResource ReminderRow}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,16,0,0" Visibility="{Binding Snoozed.Count, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <TextBlock Text="Snoozed" Style="{StaticResource H2}"/>
+                        <TextBlock Text="These won't appear in the startup reminder until the snooze ends." Style="{StaticResource Muted}" Margin="0,2,0,10"/>
+                        <ItemsControl ItemsSource="{Binding Snoozed}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Padding="12,6" Content="Remind me again"
+                                                VerticalAlignment="Center" Margin="8,0,0,0"
+                                                Command="{Binding DataContext.UnsnoozeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource UpcomingRow}" MouseLeftButtonUp="OnOpen"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

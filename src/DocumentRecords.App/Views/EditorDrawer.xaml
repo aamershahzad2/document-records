@@ -1,0 +1,347 @@
+<UserControl x:Class="DocumentRecords.App.Views.EditorDrawer"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:DocumentRecords.App.Controls">
+    <UserControl.Resources>
+        <Style x:Key="Req" TargetType="Run">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+        </Style>
+        <DataTemplate x:Key="TileContent">
+            <StackPanel>
+                <Border Width="30" Height="30" CornerRadius="8" HorizontalAlignment="Left"
+                        Background="{Binding Type, Converter={StaticResource TypeBrush}, ConverterParameter=Soft}">
+                    <TextBlock Text="{Binding Type, Converter={StaticResource TypeGlyph}}" Style="{StaticResource Icon}" FontSize="14"
+                               Foreground="{Binding Type, Converter={StaticResource TypeBrush}}"/>
+                </Border>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,10,0,0"
+                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0"
+            Effect="{StaticResource PopupShadow}">
+        <DockPanel>
+            <!-- Header -->
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="24,20">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SmallIconButton}" Content="&#xE711;" Width="32" Height="32"
+                            Command="{Binding CancelCommand}" ToolTip="Close (Esc)" VerticalAlignment="Center"/>
+                    <Border Width="46" Height="46" CornerRadius="12" Background="{Binding Type, Converter={StaticResource TypeBrush}, ConverterParameter=Soft}">
+                        <TextBlock Text="{Binding Type, Converter={StaticResource TypeGlyph}}" Style="{StaticResource Icon}" FontSize="20"
+                                   Foreground="{Binding Type, Converter={StaticResource TypeBrush}}"/>
+                    </Border>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Heading}" Style="{StaticResource H2}" FontSize="19" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding SubHeading}" Style="{StaticResource Muted}" FontSize="13"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Footer -->
+            <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource SecondaryButton}" Content="Cancel" Command="{Binding CancelCommand}" Padding="18,9" Margin="0,0,10,0"/>
+                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" Padding="18,9" IsDefault="True">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding SaveText}"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding LastEdited, Converter={StaticResource Visible}}">
+                        <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="12" Foreground="{DynamicResource FaintBrush}" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding LastEdited}" Style="{StaticResource Muted}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Error -->
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource DangerSoftBrush}" Padding="24,10"
+                    Visibility="{Binding Error, Converter={StaticResource Visible}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="13" Foreground="{DynamicResource DangerBrush}" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Body -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="24,6,24,24">
+                    <!-- Fill in from a photo -->
+                    <Border CornerRadius="12" Padding="16,14" Margin="0,14,0,0" AllowDrop="True" Drop="OnPhotoDrop" DragOver="OnDragOver"
+                            Background="{DynamicResource PrimarySoftBrush}"
+                            Visibility="{Binding ShowReadPrompt, Converter={StaticResource Visible}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding FillFromPhotoCommand}"
+                                    Padding="14,8" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE722;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                    <TextBlock Text="Upload photo"/>
+                                </StackPanel>
+                            </Button>
+                            <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource SurfaceBrush}" VerticalAlignment="Top">
+                                <TextBlock Text="&#xE8FE;" Style="{StaticResource Icon}" FontSize="16" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="Fill in from a photo" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock TextWrapping="Wrap" FontSize="12" Style="{StaticResource Muted}" Margin="0,2,0,0"
+                                           Text="Upload or drop a photo of the passport or ID card to read the name, number and dates. The text is read on this PC; nothing is uploaded."/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border CornerRadius="12" Padding="16,14" Margin="0,14,0,0" Background="{DynamicResource PrimarySoftBrush}"
+                            Visibility="{Binding IsReading, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE8FE;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding ReadMessage}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            </StackPanel>
+                            <ProgressBar IsIndeterminate="True" Height="4" Margin="0,10,0,0" BorderThickness="0"
+                                         Background="{DynamicResource SurfaceBrush}" Foreground="{DynamicResource PrimaryBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border CornerRadius="12" Padding="16,12" Margin="0,14,0,0" Background="{DynamicResource SuccessSoftBrush}"
+                            Visibility="{Binding ReadFilled, Converter={StaticResource Visible}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallIconButton}" Content="&#xE711;" Width="28" Height="28"
+                                    Command="{Binding DismissReadCommand}" ToolTip="Hide" VerticalAlignment="Top"/>
+                            <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource SuccessBrush}"
+                                       VerticalAlignment="Top" Margin="0,2,10,0"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding ReadMessage}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button Style="{StaticResource LinkButton}" Content="Undo" Command="{Binding UndoReadCommand}"
+                                            Visibility="{Binding CanUndoRead, Converter={StaticResource Visible}}" Margin="0,0,16,0"/>
+                                    <Button Style="{StaticResource LinkButton}" Content="See recognised text" Command="{Binding ShowReadTextCommand}" Margin="0,0,16,0"/>
+                                    <Button Style="{StaticResource LinkButton}" Content="Read another photo" Command="{Binding FillFromPhotoCommand}"
+                                            ToolTip="For example the back of the ID card. Only fields found in it are changed."/>
+                                </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Border CornerRadius="12" Padding="16,12" Margin="0,14,0,0" Background="{DynamicResource WarnSoftBrush}"
+                            Visibility="{Binding ReadNothing, Converter={StaticResource Visible}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallIconButton}" Content="&#xE711;" Width="28" Height="28"
+                                    Command="{Binding DismissReadCommand}" ToolTip="Hide" VerticalAlignment="Top"/>
+                            <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource WarnBrush}"
+                                       VerticalAlignment="Top" Margin="0,2,10,0"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding ReadMessage}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Button Style="{StaticResource LinkButton}" Content="Try another photo" Command="{Binding FillFromPhotoCommand}" Margin="0,0,16,0"/>
+                                    <Button Style="{StaticResource LinkButton}" Content="See recognised text" Command="{Binding ShowReadTextCommand}"
+                                            Visibility="{Binding ReadText, Converter={StaticResource Visible}}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}" Margin="0,8,0,0" Padding="2"
+                            Visibility="{Binding ShowText, Converter={StaticResource Visible}}">
+                        <StackPanel>
+                            <TextBlock Text="Text recognised in the photo" Style="{StaticResource Muted}" FontSize="11.5" Margin="10,6,10,0"/>
+                            <TextBox Text="{Binding ReadText, Mode=OneWay}" IsReadOnly="True" TextWrapping="NoWrap" AcceptsReturn="True"
+                                     FontFamily="Consolas" FontSize="12" MaxHeight="180" BorderThickness="0"
+                                     HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="DOCUMENT TYPE" Style="{StaticResource Caps}"/>
+                    <UniformGrid Columns="3" x:Name="TypeGrid">
+                        <UniformGrid.Resources>
+                            <Style TargetType="RadioButton" BasedOn="{StaticResource SelectTile}">
+                                <Setter Property="Margin" Value="0,0,8,8"/>
+                                <Setter Property="GroupName" Value="DocType"/>
+                                <Setter Property="ContentTemplate" Value="{StaticResource TileContent}"/>
+                            </Style>
+                        </UniformGrid.Resources>
+                    </UniformGrid>
+
+                    <StackPanel Visibility="{Binding IsOther, Converter={StaticResource Visible}}">
+                        <TextBlock Style="{StaticResource FieldLabel}"><Run Text="Document name "/><Run Text="*" Style="{StaticResource Req}"/></TextBlock>
+                        <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Tag="&#xE7C3;"
+                                 ToolTip="For example: Birth certificate, Marriage certificate, Degree"/>
+                    </StackPanel>
+
+                    <TextBlock Text="DETAILS" Style="{StaticResource Caps}"/>
+                    <Border CornerRadius="8" Background="{DynamicResource PrimarySoftBrush}" Padding="12,7" Margin="0,0,0,4"
+                            Visibility="{Binding Hint, Converter={StaticResource Visible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource FieldLabel}"><Run Text="Country "/><Run Text="*" Style="{StaticResource Req}"/></TextBlock>
+                            <Grid>
+                                <ComboBox IsEditable="True" ItemsSource="{Binding Countries}" Padding="40,0,34,0" Height="40"
+                                          Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}"/>
+                                <c:FlagIcon Country="{Binding Country}" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"
+                                            IsHitTestVisible="False"/>
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource FieldLabel}"><Run Text="Holder name "/><Run Text="*" Style="{StaticResource Req}"/></TextBlock>
+                            <TextBox Text="{Binding HolderName, UpdateSourceTrigger=PropertyChanged}" Tag="&#xE77B;"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource FieldLabel}"><Run Text="Document number "/><Run Text="*" Style="{StaticResource Req}"/></TextBlock>
+                    <Grid>
+                        <TextBox Text="{Binding DocumentNumber, UpdateSourceTrigger=PropertyChanged}" Tag="&#xE8EC;" Padding="10,8,34,8"/>
+                        <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="13" HorizontalAlignment="Right" Margin="0,0,14,0"
+                                   Foreground="{DynamicResource SuccessBrush}" Visibility="{Binding NumberOk, Converter={StaticResource Visible}}"/>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0" Visibility="{Binding NumberOk, Converter={StaticResource Visible}}">
+                        <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="11" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,6,0"/>
+                        <TextBlock Text="Format looks right" FontSize="12" Foreground="{DynamicResource SuccessBrush}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0" Visibility="{Binding NumberWarn, Converter={StaticResource Visible}}">
+                        <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="11" Foreground="{DynamicResource WarnBrush}" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding NumberWarnText}" FontSize="12" Foreground="{DynamicResource WarnBrush}"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Issuing authority" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding IssuingAuthority, UpdateSourceTrigger=PropertyChanged}" Tag="&#xE80F;"
+                             ToolTip="For example: NADRA, DGI&amp;P, Bürgeramt Berlin"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Issue date" Style="{StaticResource FieldLabel}"/>
+                            <DatePicker SelectedDate="{Binding IssueDate}" SelectedDateFormat="Short"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Expiry date" Style="{StaticResource FieldLabel}"/>
+                            <Grid>
+                                <DatePicker SelectedDate="{Binding ExpiryDate}" SelectedDateFormat="Short"/>
+                                <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" Margin="0,0,10,0" IsHitTestVisible="False"
+                                        Background="{Binding ExpiryStatus, Converter={StaticResource StatusSoft}}"
+                                        Visibility="{Binding ExpiryPill, Converter={StaticResource Visible}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="6" Height="6" Margin="0,1,6,0" Fill="{Binding ExpiryStatus, Converter={StaticResource StatusFore}}"/>
+                                        <TextBlock Text="{Binding ExpiryPill}" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{Binding ExpiryStatus, Converter={StaticResource StatusFore}}"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <TextBlock Text="Leave empty if it never expires" Style="{StaticResource Muted}" FontSize="11.5" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="REMINDER" Style="{StaticResource Caps}"/>
+                    <Border CornerRadius="12" Background="{DynamicResource AltBrush}" Padding="14">
+                        <StackPanel>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" CornerRadius="7" Background="{DynamicResource SurfaceBrush}" Padding="10,4">
+                                    <TextBlock Text="{Binding WarnText}" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                </Border>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xEA8F;" Style="{StaticResource Icon}" FontSize="14" Margin="0,0,10,0"/>
+                                    <TextBlock Text="Warn me" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Slider Minimum="0" Maximum="365" Value="{Binding WarnDays}" IsSnapToTickEnabled="True" TickFrequency="1"
+                                    SmallChange="1" LargeChange="30" Margin="0,12,0,10"/>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding SuggestedText}" Style="{StaticResource Muted}" FontSize="11.5"
+                                           VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel.Resources>
+                                        <Style TargetType="RadioButton" BasedOn="{StaticResource PresetPill}">
+                                            <Setter Property="GroupName" Value="Preset"/>
+                                            <Setter Property="Command" Value="{Binding SetPresetCommand}"/>
+                                        </Style>
+                                    </StackPanel.Resources>
+                                    <RadioButton Content="30d" CommandParameter="30" IsChecked="{Binding WarnDays, Converter={StaticResource Equals}, ConverterParameter=30, Mode=OneWay}"/>
+                                    <RadioButton Content="60d" CommandParameter="60" IsChecked="{Binding WarnDays, Converter={StaticResource Equals}, ConverterParameter=60, Mode=OneWay}"/>
+                                    <RadioButton Content="90d" CommandParameter="90" IsChecked="{Binding WarnDays, Converter={StaticResource Equals}, ConverterParameter=90, Mode=OneWay}"/>
+                                    <RadioButton Content="120d" CommandParameter="120" IsChecked="{Binding WarnDays, Converter={StaticResource Equals}, ConverterParameter=120, Mode=OneWay}"/>
+                                    <RadioButton Content="180d" CommandParameter="180" IsChecked="{Binding WarnDays, Converter={StaticResource Equals}, ConverterParameter=180, Mode=OneWay}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="SCAN &amp; NOTES" Style="{StaticResource Caps}"/>
+                    <Border CornerRadius="10" BorderThickness="1" BorderBrush="{DynamicResource LineBrush}" Padding="10" Margin="0,0,0,10"
+                            Visibility="{Binding HasScan, Converter={StaticResource Visible}}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding ReadScanCommand}" Padding="8,4"
+                                        ToolTip="Read the name, number and dates from this scan">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE8FE;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                        <TextBlock Text="Read details"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding ViewScanCommand}" Padding="8,4">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE890;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0"/>
+                                        <TextBlock Text="View"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Content="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                        Command="{Binding RemoveScanCommand}" Padding="10,6" ToolTip="Remove scan"/>
+                            </StackPanel>
+                            <Border Width="60" Height="44" CornerRadius="6" Background="{Binding Type, Converter={StaticResource TypeBrush}}" ClipToBounds="True">
+                                <Grid>
+                                    <TextBlock Text="{Binding Type, Converter={StaticResource TypeGlyph}}" Style="{StaticResource Icon}" Foreground="White"/>
+                                    <Image Source="{Binding ScanThumb}" Stretch="UniformToFill"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ScanName}" Style="{StaticResource Strong}"/>
+                                <TextBlock Text="{Binding ScanInfo}" Style="{StaticResource Muted}" FontSize="11.5"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Grid AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver" Cursor="Hand" MouseLeftButtonUp="OnDropZoneClick" Background="Transparent">
+                        <Rectangle RadiusX="12" RadiusY="12" StrokeDashArray="5 4" StrokeThickness="1.5" Stroke="{DynamicResource PrimaryBrush}"
+                                   Fill="{DynamicResource PrimarySoftBrush}" Opacity="0.9"/>
+                        <StackPanel Margin="20,18" HorizontalAlignment="Center">
+                            <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource SurfaceBrush}">
+                                <TextBlock Text="&#xE898;" Style="{StaticResource Icon}" FontSize="15" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            </Border>
+                            <TextBlock HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,10,0,2">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="Drop a scan or photo here"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasScan}" Value="True">
+                                                <Setter Property="Text" Value="Drop a file here to replace the scan"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock HorizontalAlignment="Center" Style="{StaticResource Muted}">
+                                <Run Text="or "/><Run Text="choose file…" Foreground="{DynamicResource PrimaryTextBrush}" FontWeight="SemiBold"/>
+                            </TextBlock>
+                            <TextBlock Text="JPG, PNG or PDF · stored in your data folder" Style="{StaticResource Muted}" FontSize="11"
+                                       HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Notes" Style="{StaticResource FieldLabel}"/>
+                    <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"
+                             VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" MaxHeight="160"/>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

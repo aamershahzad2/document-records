@@ -1,0 +1,275 @@
+<UserControl x:Class="DocumentRecords.App.Views.DocumentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:DocumentRecords.App.Views"
+             xmlns:c="clr-namespace:DocumentRecords.App.Controls">
+    <UserControl.Resources>
+        <!-- Column widths shared by header and rows -->
+        <GridLength x:Key="ColHolder">150</GridLength>
+        <GridLength x:Key="ColCountry">130</GridLength>
+        <GridLength x:Key="ColExpires">120</GridLength>
+        <GridLength x:Key="ColTime">170</GridLength>
+        <GridLength x:Key="ColStatus">130</GridLength>
+        <GridLength x:Key="ColScan">50</GridLength>
+        <GridLength x:Key="ColActions">78</GridLength>
+
+        <Style x:Key="HeaderText" TargetType="TextBlock" BasedOn="{StaticResource Caps}">
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="RowActions" TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="RowMore" TargetType="Button" BasedOn="{StaticResource SmallIconButton}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ScanIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+            <Setter Property="Text" Value="&#xE723;"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasScan}" Value="False">
+                    <Setter Property="Text" Value="&#xE7C3;"/>
+                    <Setter Property="Foreground" Value="{DynamicResource LineBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="32,24,32,28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+
+        <DockPanel>
+            <v:HeaderActions DockPanel.Dock="Right" DataContext="{Binding Shell}"/>
+            <StackPanel>
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" FontSize="13"/>
+                <TextBlock Text="Documents" Style="{StaticResource H1}" Margin="0,2,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Filters -->
+        <DockPanel Grid.Row="1" Margin="0,20,0,16">
+            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" Margin="12,0,0,0">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" Width="40" Padding="0,5" Command="{Binding SetViewCommand}" CommandParameter="List"
+                                 IsChecked="{Binding IsGridView, Converter={StaticResource Equals}, ConverterParameter=False, Mode=OneWay}" ToolTip="List">
+                        <TextBlock Text="&#xE8FD;" Style="{StaticResource Icon}" FontSize="13"/>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Segment}" Width="40" Padding="0,5" Command="{Binding SetViewCommand}" CommandParameter="Grid"
+                                 IsChecked="{Binding IsGridView, Mode=OneWay}" ToolTip="Cards">
+                        <TextBlock Text="&#xF0E2;" Style="{StaticResource Icon}" FontSize="13"/>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+            <ComboBox DockPanel.Dock="Right" Width="220" ItemsSource="{Binding SortOptions}" SelectedItem="{Binding Sort}" Margin="12,0,0,0"
+                      FontSize="13.5" Padding="14,7,32,7"/>
+            <ComboBox DockPanel.Dock="Right" Width="190" ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding TypeFilter}"
+                      FontSize="13.5" Padding="14,7,32,7"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <RadioButton Style="{StaticResource Chip}" Checked="OnFilter" Tag="All"
+                             IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=All, Mode=OneWay}">
+                    <TextBlock><Run Text="All · "/><Run Text="{Binding CountAll, Mode=OneWay}"/></TextBlock>
+                </RadioButton>
+                <RadioButton Style="{StaticResource Chip}" Checked="OnFilter" Tag="Attention"
+                             IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Attention, Mode=OneWay}"
+                             Visibility="{Binding IsAttentionFilter, Converter={StaticResource Visible}}">
+                    <TextBlock Text="Needs attention"/>
+                </RadioButton>
+                <RadioButton Style="{StaticResource Chip}" Checked="OnFilter" Tag="Expired"
+                             IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Expired, Mode=OneWay}">
+                    <TextBlock><Run Text="Expired · "/><Run Text="{Binding CountExpired, Mode=OneWay}"/></TextBlock>
+                </RadioButton>
+                <RadioButton Style="{StaticResource Chip}" Checked="OnFilter" Tag="Soon"
+                             IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Soon, Mode=OneWay}">
+                    <TextBlock><Run Text="Expiring soon · "/><Run Text="{Binding CountSoon, Mode=OneWay}"/></TextBlock>
+                </RadioButton>
+                <RadioButton Style="{StaticResource Chip}" Checked="OnFilter" Tag="Valid"
+                             IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=Valid, Mode=OneWay}">
+                    <TextBlock><Run Text="Valid · "/><Run Text="{Binding CountValid, Mode=OneWay}"/></TextBlock>
+                </RadioButton>
+                <RadioButton Style="{StaticResource Chip}" Checked="OnFilter" Tag="NoExpiry"
+                             IsChecked="{Binding Filter, Converter={StaticResource Equals}, ConverterParameter=NoExpiry, Mode=OneWay}">
+                    <TextBlock><Run Text="No expiry · "/><Run Text="{Binding CountNoExpiry, Mode=OneWay}"/></TextBlock>
+                </RadioButton>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+            <DockPanel>
+                <!-- Footer -->
+                <DockPanel DockPanel.Dock="Bottom" Margin="20,10,20,14">
+                    <TextBlock DockPanel.Dock="Right" Text="Double-click a row to open · Del to remove" Style="{StaticResource Muted}"/>
+                    <TextBlock Text="{Binding Footer}" Style="{StaticResource Muted}"/>
+                </DockPanel>
+
+                <Grid>
+                    <!-- ===== List view ===== -->
+                    <DockPanel Visibility="{Binding IsGridView, Converter={StaticResource Visible}, ConverterParameter=Invert}">
+                        <Border DockPanel.Dock="Top" Background="{DynamicResource AltBrush}" CornerRadius="14,14,0,0" Padding="20,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="{StaticResource ColHolder}"/>
+                                    <ColumnDefinition Width="{StaticResource ColCountry}"/>
+                                    <ColumnDefinition Width="{StaticResource ColExpires}"/>
+                                    <ColumnDefinition Width="{StaticResource ColTime}"/>
+                                    <ColumnDefinition Width="{StaticResource ColStatus}"/>
+                                    <ColumnDefinition Width="{StaticResource ColScan}"/>
+                                    <ColumnDefinition Width="{StaticResource ColActions}"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="DOCUMENT" Style="{StaticResource HeaderText}"/>
+                                <TextBlock Grid.Column="1" Text="HOLDER" Style="{StaticResource HeaderText}"/>
+                                <TextBlock Grid.Column="2" Text="COUNTRY" Style="{StaticResource HeaderText}"/>
+                                <Button Grid.Column="3" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Padding="0"
+                                        Command="{Binding ToggleExpirySortCommand}" ToolTip="Sort by expiry">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="EXPIRES" FontSize="11" FontWeight="SemiBold"/>
+                                        <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="9" Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                </Button>
+                                <TextBlock Grid.Column="4" Text="TIME LEFT" Style="{StaticResource HeaderText}"/>
+                                <TextBlock Grid.Column="5" Text="STATUS" Style="{StaticResource HeaderText}"/>
+                                <TextBlock Grid.Column="6" Text="SCAN" Style="{StaticResource HeaderText}"/>
+                            </Grid>
+                        </Border>
+                        <Grid>
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                        Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}">
+                                <TextBlock Text="&#xE8A5;" Style="{StaticResource Icon}" FontSize="36" Foreground="{DynamicResource FaintBrush}"/>
+                                <TextBlock Text="No documents match" Style="{StaticResource H2}" HorizontalAlignment="Center" Margin="0,12,0,4"/>
+                                <TextBlock Text="Change the filters or add a new document." Style="{StaticResource Muted}" HorizontalAlignment="Center"/>
+                                <Button Style="{StaticResource PrimaryButton}" Content="Add document" Margin="0,16,0,0" HorizontalAlignment="Center"
+                                        Command="{Binding Shell.AddDocumentCommand}"/>
+                            </StackPanel>
+                            <ListBox x:Name="List" Style="{StaticResource PlainList}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}"
+                                     MouseDoubleClick="OnRowDoubleClick" KeyDown="OnListKey">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,0,1" Padding="20,0"
+                                                Height="{Binding DataContext.RowHeight, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition Width="{StaticResource ColHolder}"/>
+                                                    <ColumnDefinition Width="{StaticResource ColCountry}"/>
+                                                    <ColumnDefinition Width="{StaticResource ColExpires}"/>
+                                                    <ColumnDefinition Width="{StaticResource ColTime}"/>
+                                                    <ColumnDefinition Width="{StaticResource ColStatus}"/>
+                                                    <ColumnDefinition Width="{StaticResource ColScan}"/>
+                                                    <ColumnDefinition Width="{StaticResource ColActions}"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TypeTile}"/>
+                                                    <StackPanel Margin="14,0,8,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding TypeName}" Style="{StaticResource Strong}"/>
+                                                        <TextBlock Text="{Binding DocumentNumber}" Style="{StaticResource Muted}" Margin="0,1,0,0"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding HolderName}" Style="{StaticResource Body}" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <c:FlagIcon Country="{Binding Country}" Margin="0,0,10,0"/>
+                                                    <TextBlock Text="{Binding Country}" Style="{StaticResource Body}" Foreground="{DynamicResource MutedBrush}"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="3" Text="{Binding ExpiryText}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
+                                                <StackPanel Grid.Column="4" VerticalAlignment="Center" Margin="0,0,24,0">
+                                                    <TextBlock Text="{Binding TimeLeft}" FontSize="12.5" FontWeight="SemiBold"
+                                                               Foreground="{Binding Status, Converter={StaticResource StatusFore}}"/>
+                                                    <c:RatioBar Height="4" Margin="0,5,0,0" Value="{Binding Urgency}"
+                                                                Fill="{Binding Status, Converter={StaticResource StatusFore}}" Track="{DynamicResource AltBrush}"/>
+                                                </StackPanel>
+                                                <ContentPresenter Grid.Column="5" Content="{Binding}" ContentTemplate="{StaticResource StatusPill}"/>
+                                                <TextBlock Grid.Column="6" Style="{StaticResource ScanIcon}"/>
+                                                <Grid Grid.Column="7">
+                                                    <Button Style="{StaticResource RowMore}" Content="&#xE712;" HorizontalAlignment="Right"
+                                                            Click="OnMore" ToolTip="More"/>
+                                                    <StackPanel Style="{StaticResource RowActions}" Orientation="Horizontal" HorizontalAlignment="Right">
+                                                        <Button Style="{StaticResource SmallIconButton}" Content="&#xE890;" Click="OnOpenClick" ToolTip="Open" Margin="0,0,6,0"/>
+                                                        <Button Style="{StaticResource SmallIconButton}" Content="&#xE70F;" Click="OnEditClick" ToolTip="Edit"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </DockPanel>
+
+                    <!-- ===== Card view ===== -->
+                    <ListBox Style="{StaticResource PlainList}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Padding="14"
+                             MouseDoubleClick="OnRowDoubleClick" KeyDown="OnListKey"
+                             Visibility="{Binding IsGridView, Converter={StaticResource Visible}}">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Bd" Width="270" Margin="6" CornerRadius="12" BorderThickness="1"
+                                                    BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource SurfaceBrush}" Padding="16">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource FaintBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <DockPanel>
+                                        <ContentPresenter DockPanel.Dock="Right" Content="{Binding}" ContentTemplate="{StaticResource StatusPill}"
+                                                          VerticalAlignment="Top"/>
+                                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TypeTile}" HorizontalAlignment="Left"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding TypeName}" Style="{StaticResource Strong}" Margin="0,12,0,0"/>
+                                    <TextBlock Text="{Binding DocumentNumber}" Style="{StaticResource Muted}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <c:FlagIcon Country="{Binding Country}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding CountryAndHolder}" Style="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                    <DockPanel Margin="0,12,0,0">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding ExpiryText}" Style="{StaticResource Muted}"/>
+                                        <TextBlock Text="{Binding TimeLeft}" FontSize="12.5" FontWeight="SemiBold"
+                                                   Foreground="{Binding Status, Converter={StaticResource StatusFore}}"/>
+                                    </DockPanel>
+                                    <c:RatioBar Height="4" Margin="0,6,0,0" Value="{Binding Urgency}"
+                                                Fill="{Binding Status, Converter={StaticResource StatusFore}}" Track="{DynamicResource AltBrush}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

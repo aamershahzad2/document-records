@@ -1,0 +1,95 @@
+<UserControl x:Class="DocumentRecords.App.Views.ReminderDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:DocumentRecords.App.Controls">
+    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="18" Padding="28,26" Effect="{StaticResource PopupShadow}"
+            BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+        <StackPanel>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource SmallIconButton}" Content="&#xE711;" Width="32" Height="32"
+                        VerticalAlignment="Top" Command="{Binding LaterCommand}" ToolTip="Close"/>
+                <Border Width="56" Height="56" CornerRadius="28" Background="{DynamicResource HeroBrush}" VerticalAlignment="Top">
+                    <TextBlock Text="&#xEA8F;" Style="{StaticResource Icon}" FontSize="22" Foreground="White"/>
+                </Border>
+                <StackPanel Margin="16,4,8,0">
+                    <TextBlock Text="{Binding Title}" FontSize="20" FontWeight="Bold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+            </DockPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="0,18,0,14">
+                <Border Style="{StaticResource Pill}" Background="{DynamicResource DangerSoftBrush}" Margin="0,0,8,0"
+                        Visibility="{Binding Expired, Converter={StaticResource Visible}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource DangerBrush}" Margin="0,1,6,0"/>
+                        <TextBlock Text="{Binding ExpiredText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Pill}" Background="{DynamicResource WarnSoftBrush}"
+                        Visibility="{Binding Soon, Converter={StaticResource Visible}}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="6" Height="6" Fill="{DynamicResource WarnBrush}" Margin="0,1,6,0"/>
+                        <TextBlock Text="{Binding SoonText}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding Items}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}" Cursor="Hand" Margin="0,0,0,8">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" Background="{DynamicResource AltBrush}" CornerRadius="10" Padding="12,10">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="10"
+                                           Foreground="{DynamicResource FaintBrush}" Margin="12,0,0,0"/>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Background="{Binding Status, Converter={StaticResource StatusSoft}}">
+                                    <TextBlock Text="{Binding TimeLeft}" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{Binding Status, Converter={StaticResource StatusFore}}"/>
+                                </Border>
+                                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource TypeTile}"/>
+                                <StackPanel Margin="12,0,8,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding TypeName}" Style="{StaticResource Strong}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                        <c:FlagIcon Country="{Binding Country}" Width="16" Height="11" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding HolderAndExpiry}" Style="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding More}" Style="{StaticResource Muted}" Visibility="{Binding More, Converter={StaticResource Visible}}"
+                       Margin="4,0,0,8"/>
+
+            <CheckBox Content="Don't show again today" IsChecked="{Binding HideToday}" Margin="0,10,0,18"/>
+
+            <UniformGrid Columns="2">
+                <Button Style="{StaticResource SecondaryButton}" Command="{Binding LaterCommand}" Padding="14,11" Margin="0,0,6,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,10,0"/>
+                        <TextBlock Text="Remind me later"/>
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource PrimaryButton}" Command="{Binding ReviewCommand}" Padding="14,11" Margin="6,0,0,0" IsDefault="True">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="11" Margin="0,0,10,0"/>
+                        <TextBlock Text="Review documents"/>
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+        </StackPanel>
+    </Border>
+</UserControl>
