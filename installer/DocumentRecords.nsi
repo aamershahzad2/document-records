@@ -8,6 +8,7 @@ SetCompressor /SOLID lzma
 !ifndef VERSION
   !define VERSION "1.0.0"
 !endif
+!define PROJECTURL "https://github.com/aamershahzad2/document-records"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DocumentRecords"
 
 Name "${APPNAME}"
@@ -25,9 +26,12 @@ VIAddVersionKey "FileDescription" "${APPNAME} Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" ""
+VIAddVersionKey "Comments" "${PROJECTURL}"
 
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
+!include "WinVer.nsh"
+!include "x64.nsh"
 
 !define MUI_ICON "..\src\DocumentRecords.App\app.ico"
 !define MUI_UNICON "..\src\DocumentRecords.App\app.ico"
@@ -43,6 +47,19 @@ VIAddVersionKey "LegalCopyright" ""
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
+
+; Say clearly why the app can't run here, instead of installing something that won't start.
+Function .onInit
+  ${IfNot} ${AtLeastWin10}
+  ${OrIfNot} ${AtLeastBuild} 17763
+    MessageBox MB_OK|MB_ICONSTOP "${APPNAME} needs Windows 10 version 1809 or newer, or Windows 11." /SD IDOK
+    Abort
+  ${EndIf}
+  ${IfNot} ${RunningX64}
+    MessageBox MB_OK|MB_ICONSTOP "${APPNAME} needs a 64-bit version of Windows." /SD IDOK
+    Abort
+  ${EndIf}
+FunctionEnd
 
 ; The uninstaller removes the whole install folder, so only allow a dedicated folder.
 Function .onVerifyInstDir
@@ -68,9 +85,12 @@ Section "${APPNAME}" SecMain
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayName" "${APPNAME}"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTKEY}" "Publisher" "${APPNAME}"
+  WriteRegStr HKCU "${UNINSTKEY}" "URLInfoAbout" "${PROJECTURL}"
+  WriteRegStr HKCU "${UNINSTKEY}" "URLUpdateInfo" "${PROJECTURL}/releases/latest"
   WriteRegStr HKCU "${UNINSTKEY}" "DisplayIcon" "$INSTDIR\${EXENAME}"
   WriteRegStr HKCU "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINSTKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+  WriteRegStr HKCU "${UNINSTKEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTKEY}" "NoRepair" 1
   ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
