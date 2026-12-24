@@ -3,6 +3,9 @@
     <Project Path="src/DocumentRecords.App/DocumentRecords.App.csproj" />
     <Project Path="src/DocumentRecords.Core/DocumentRecords.Core.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Screenshots/Screenshots.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/DocumentRecords.Tests/DocumentRecords.Tests.csproj" />
   </Folder>

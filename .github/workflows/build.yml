@@ -1,0 +1,109 @@
+name: Build
+
+# Every change: run the tests, build the setup, then install, open and uninstall it on a clean Windows machine.
+# On main: also publish the setup as a GitHub release, once per version in DocumentRecords.App.csproj.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet test tests/DocumentRecords.Tests
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - name: Build setup
+        id: build
+        run: |
+          bash installer/build-installer.sh
+          version=$(ls installer/DocumentRecords-Setup-*.exe | sed 's/.*Setup-\(.*\)\.exe/\1/')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          mkdir dist
+          # The name has no version, so the download link in the README always gives the newest one.
+          mv installer/DocumentRecords-Setup-*.exe dist/DocumentRecords-Setup.exe
+          cd dist && sha256sum DocumentRecords-Setup.exe | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: setup
+          path: dist
+          if-no-files-found: error
+
+  windows:
+    needs: setup
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: setup
+          path: dist
+      - name: Install
+        run: |
+          $setup = Start-Process dist\DocumentRecords-Setup.exe -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Setup failed with $($setup.ExitCode)" }
+          $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DocumentRecords'
+          $entry | Format-List DisplayName, DisplayVersion, URLInfoAbout, InstallLocation, EstimatedSize
+          if ($entry.DisplayVersion -ne '${{ needs.setup.outputs.version }}') { throw 'Wrong version installed' }
+          foreach ($file in 'DocumentRecords.exe', 'THIRD-PARTY-NOTICES.txt', 'DOTNET-THIRD-PARTY-NOTICES.txt') {
+            if (-not (Test-Path (Join-Path $entry.InstallLocation $file))) { throw "$file is missing" }
+          }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Document Records\Document Records.lnk")) { throw 'No Start menu shortcut' }
+      - name: Open the installed app and take screenshots
+        run: |
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          dotnet run --project tools/Screenshots -- "$env:LOCALAPPDATA\Programs\DocumentRecords\DocumentRecords.exe" screenshots
+          if ($LASTEXITCODE -ne 0) { throw "Screenshots failed with $LASTEXITCODE" }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+      - name: Uninstall
+        run: |
+          $app = "$env:LOCALAPPDATA\Programs\DocumentRecords"
+          Start-Process "$app\Uninstall.exe" -ArgumentList '/S' -Wait
+          # The uninstaller continues from a temporary copy, so wait for the folder to go.
+          for ($i = 0; $i -lt 30 -and (Test-Path $app); $i++) { Start-Sleep 1 }
+          if (Test-Path $app) { throw 'The app folder is still there' }
+          if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DocumentRecords') { throw 'Still listed in Settings > Apps' }
+          if (-not (Test-Path "$env:LOCALAPPDATA\DocumentRecords\documents.db")) { throw 'Saved documents were deleted' }
+
+  release:
+    needs: [setup, windows]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.setup.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: setup
+          path: dist
+      - name: Publish this version if it is new
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG is already published."
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Document Records ${TAG#v}" --generate-notes
+          fi

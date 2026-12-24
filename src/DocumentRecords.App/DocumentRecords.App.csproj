@@ -11,7 +11,7 @@
     <RootNamespace>DocumentRecords.App</RootNamespace>
     <Product>Document Records</Product>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>2.1.1</Version>
+    <Version>2.1.2</Version>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
