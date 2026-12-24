@@ -6,7 +6,7 @@
     <UserControl.Resources>
         <!-- Column widths shared by header and rows -->
         <GridLength x:Key="ColHolder">150</GridLength>
-        <GridLength x:Key="ColCountry">130</GridLength>
+        <GridLength x:Key="ColCountry">160</GridLength>
         <GridLength x:Key="ColExpires">120</GridLength>
         <GridLength x:Key="ColTime">170</GridLength>
         <GridLength x:Key="ColStatus">130</GridLength>
@@ -182,10 +182,11 @@
                                                 </StackPanel>
                                                 <TextBlock Grid.Column="1" Text="{Binding HolderName}" Style="{StaticResource Body}" VerticalAlignment="Center"
                                                            Foreground="{DynamicResource MutedBrush}" Margin="0,0,8,0"/>
-                                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <DockPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0">
                                                     <c:FlagIcon Country="{Binding Country}" Margin="0,0,10,0"/>
-                                                    <TextBlock Text="{Binding Country}" Style="{StaticResource Body}" Foreground="{DynamicResource MutedBrush}"/>
-                                                </StackPanel>
+                                                    <TextBlock Text="{Binding Country}" Style="{StaticResource Body}" Foreground="{DynamicResource MutedBrush}"
+                                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Country}"/>
+                                                </DockPanel>
                                                 <TextBlock Grid.Column="3" Text="{Binding ExpiryText}" Style="{StaticResource Body}" VerticalAlignment="Center"/>
                                                 <StackPanel Grid.Column="4" VerticalAlignment="Center" Margin="0,0,24,0">
                                                     <TextBlock Text="{Binding TimeLeft}" FontSize="12.5" FontWeight="SemiBold"

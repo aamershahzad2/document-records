@@ -237,11 +237,11 @@ public partial class ShellViewModel : ObservableObject
         ThemeManager.Apply(Settings.Theme, Settings.Accent);
         SaveSettings();
         // Pages use converters for status colours: re-create the views so they pick up the new theme.
-        var page = CurrentPage;
-        CurrentPage = new object();
-        CurrentPage = page;
-        var editor = Editor; Editor = null; Editor = editor;
-        var reminder = Reminder; Reminder = null; Reminder = reminder;
+        // The layout pass in between is needed, because WPF keeps the old view if the content is back before it runs.
+        var (page, editor, reminder) = (CurrentPage, Editor, Reminder);
+        (CurrentPage, Editor, Reminder) = (new object(), null, null);
+        Application.Current.MainWindow?.UpdateLayout();
+        (CurrentPage, Editor, Reminder) = (page, editor, reminder);
         SettingsPage.NotifyTheme();
     }
 
